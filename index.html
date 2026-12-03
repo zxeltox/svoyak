@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Своя игра</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;500;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--g1:#1b8f4e;--g2:#9ad14b;--ink:#1c1d21;--bg:#ececec;--grad:linear-gradient(90deg,var(--g1),var(--g2))}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:Montserrat,system-ui,sans-serif;background:var(--bg);color:var(--ink);text-align:center;transition:background .2s}
+#blobs{position:fixed;top:-50px;right:-90px;width:min(520px,62vw);opacity:.55;pointer-events:none;z-index:0}
+#app{position:relative;z-index:1;max-width:960px;margin:auto;padding:18px 16px 40px}
+#app.big{max-width:1500px;font-size:1.5em}
+.nav{display:flex;justify-content:space-between;align-items:center;font-size:.85em;margin-bottom:14px}
+.nav b{font-weight:800}.nav span{color:#6b6f6b}
+h1{font-weight:300;font-size:2.6em;line-height:1.05;margin:.2em 0;text-transform:uppercase}
+h1 b{font-weight:800}h2,h3{margin:.4em 0;font-weight:600}
+button,input,select{font:inherit;font-size:18px;padding:12px 24px;margin:5px;border-radius:999px;border:0}
+button{background:linear-gradient(90deg,var(--g1),var(--g2));color:#fff;font-weight:600;cursor:pointer;box-shadow:0 8px 18px #1b8f4e40}
+button:disabled{background:#d5d8d5;color:#9a9e9a;box-shadow:none;cursor:default}
+button.no{background:linear-gradient(90deg,#d93636,#ff7a7a);box-shadow:0 8px 18px #d9363640}
+input,select{background:#fff;color:var(--ink);box-shadow:0 4px 14px #0001}
+hr{border:0;height:1px;background:#0002;margin:22px 0}
+table{width:100%;border-collapse:separate;border-spacing:8px}
+th{width:28%;text-align:left;padding:14px 16px;background:linear-gradient(135deg,var(--g1),var(--g2));color:#fff;border-radius:16px;font-weight:800;font-size:.9em;cursor:pointer;box-shadow:0 8px 18px #1b8f4e30}
+td{padding:0}
+td button{width:100%;margin:0;padding:16px 0;border-radius:16px;font-size:1.25em;font-weight:800;background:#fff;color:var(--g1);box-shadow:0 6px 16px #0001}
+td button:disabled{background:#fff;color:var(--g1);box-shadow:0 6px 16px #0001}
+td button.used{background:transparent;box-shadow:none}
+.q{background:#fff;font-size:1.5em;font-weight:500;padding:28px;border-radius:24px;box-shadow:0 14px 40px #0002;margin:16px 0;line-height:1.35}
+.a{background:linear-gradient(90deg,var(--g1),var(--g2));color:#fff;border-radius:16px;padding:12px 18px;font-weight:700;margin:8px 0}
+.hint{background:linear-gradient(135deg,var(--g1),var(--g2));color:#fff;padding:14px 18px;border-radius:18px;margin:10px 0;box-shadow:0 8px 20px #1b8f4e30}
+.buzz{width:100%;height:130px;font-size:36px;margin:12px 0;background:#e33;color:#fff;border-radius:28px;box-shadow:0 12px 28px #e335}
+.buzz:disabled{background:#d5d8d5;color:#9a9e9a;box-shadow:none}
+.code{background:linear-gradient(90deg,var(--g1),var(--g2));-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:800}
+.sc{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:8px 0 16px}
+.sc div{display:flex;align-items:center;gap:8px;background:#fff;padding:6px 16px 6px 6px;border-radius:999px;box-shadow:0 6px 16px #0001;font-weight:600;font-size:.9em}
+.sc i{font-style:normal;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:20px}
+.sc u{text-decoration:none;color:#d33;cursor:pointer;margin-left:2px}
+.sc b{color:var(--g1);font-weight:800}
+.sc div.bad{background:#ffd9d9}
+.ov{position:fixed;inset:0;background:#0008;display:flex;align-items:center;justify-content:center;z-index:9}
+.box{background:#fff;color:var(--ink);padding:28px;border-radius:24px;max-width:85%;box-shadow:0 20px 50px #0004}
+.panel{background:#fff;border-radius:20px;padding:14px;margin:12px 0;box-shadow:0 8px 24px #0001}
+.panel .a{margin-top:0}
+#app img,#app video{display:block;margin:10px auto;max-width:100%;max-height:48vh;border-radius:20px;box-shadow:0 14px 40px #0002}
+body.r0{--bg:#e6f5e1;--g1:#1b8f4e;--g2:#9ad14b}
+body.r1{--bg:#fff6d2;--g1:#d49a00;--g2:#ffd84a}
+body.r2{--bg:#fde2df;--g1:#c62828;--g2:#ff8a65}
+body.r3{--bg:#ebdfff;--g1:#6a2fc9;--g2:#b48cff}
+body{transition:background .8s}
+#blobs{animation:drift 16s ease-in-out infinite alternate}
+#blobs2{position:fixed;left:-120px;bottom:-120px;width:min(460px,55vw);opacity:.4;transform:rotate(180deg);animation:drift2 20s ease-in-out infinite alternate;pointer-events:none;z-index:0}
+@keyframes drift{to{transform:translate(-30px,40px) rotate(6deg) scale(1.06)}}
+@keyframes drift2{from{transform:rotate(180deg)}to{transform:rotate(192deg) translate(30px,-30px) scale(1.08)}}
+.bub{position:fixed;bottom:-90px;border-radius:50%;background:var(--g2);opacity:.2;z-index:0;pointer-events:none;animation:rise linear infinite}
+@keyframes rise{to{transform:translateY(-115vh)}}
+.rl{font-size:.85em;letter-spacing:.1em;text-transform:uppercase;color:#6b6f6b;margin:4px 0}
+.sc div.okc{background:#d6f5d6}
+.pl{display:flex;align-items:center;gap:10px;background:#15161a;color:#fff;border-radius:999px;padding:10px 18px;margin:12px auto;max-width:560px;box-shadow:0 14px 34px #0004}
+.pl button{margin:0;width:44px;height:44px;padding:0;border-radius:50%;box-shadow:none}
+.pl input[type=range]{padding:0;margin:0;box-shadow:none;background:transparent;accent-color:var(--g2);height:6px}
+.pl .seek{flex:1}.pl .vol{width:70px}.pl span{font-size:.8em;color:#aaa;min-width:38px}
+</style></head><body><svg id="blobs" viewBox="0 0 400 500"><defs><linearGradient id="gA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--g2)"/><stop offset="1" style="stop-color:var(--g1)"/></linearGradient><linearGradient id="gB" x1="0" y1="1" x2="1" y2="0"><stop offset="0" style="stop-color:var(--g1)"/><stop offset="1" style="stop-color:var(--g2)"/></linearGradient></defs><path d="M260 20C330 0 400 30 400 120C400 260 330 380 250 470C200 500 130 440 150 330C170 220 150 90 260 20Z" fill="url(#gA)" opacity=".85"/><path d="M300 0C380 40 380 180 330 300C300 380 260 440 210 430C230 330 260 220 230 120C220 60 250 20 300 0Z" fill="url(#gB)" opacity=".7"/><path d="M120 90C170 40 230 70 210 130C190 190 110 200 90 150C80 125 100 105 120 90Z" fill="url(#gA)" opacity=".5"/></svg>
+<svg id="blobs2" viewBox="0 0 400 500"><path d="M260 20C330 0 400 30 400 120C400 260 330 380 250 470C200 500 130 440 150 330C170 220 150 90 260 20Z" fill="url(#gB)" opacity=".85"/><path d="M300 0C380 40 380 180 330 300C300 380 260 440 210 430C230 330 260 220 230 120C220 60 250 20 300 0Z" fill="url(#gB)" opacity=".7"/><path d="M120 90C170 40 230 70 210 130C190 190 110 200 90 150C80 125 100 105 120 90Z" fill="url(#gA)" opacity=".5"/></svg>
+<div id="app"></div>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>
+// ===== НАСТРОЙКИ И ВОПРОСЫ =====
+const ROOM='svoyak-druzya-7k3x',PASS='030726';
+const PR=[[100,200,300,400,500],[200,400,600,800,1000],[300,600,900,1200,1500]];
+const RMODS={flip:["Плюс на минус","Твои очки меняют знак!"],swap:["Обмен","Поменяйся очками с другим игроком!"],p1000:["+1000","Тебе +1000 очков!"],m1000:["−1000","Тебе −1000 очков!"],x15:["×1.5","Твои очки умножаются на 1.5!"],x05:["×0.5","Твои очки умножаются на 0.5!"]};
+// вопрос = [текст, ответ, файл к вопросу, файл к ответу]; файлы лежат в папке media/
+const W=(q,l)=>l.map(([a,m,am])=>[q,a,m,am]);
+const ROUNDS=[
+[{t:"География",d:"Страны, города, природа.",q:[["Как называется столица Латвии?","Рига"],["Какая река протекает через Тенерифе?","На Тенерифе нет рек"],["Какая страна имеет самую большую территорию лесов в мире?","Россия"],["Какая самая высокая гора в Африке?","Килиманджаро"],["Какое государство имело самую большую территорию за всю историю?","Британская империя"]]},
+ {t:"Самое большое",d:"Рекорды по размеру.",q:[["Самый большой остров в мире?","Гренландия"],["Самый большой вулкан Солнечной системы?","Олимп на Марсе"],["Самая большая пустыня в мире?","Антарктическая пустыня"],["Самый большой орган человека?","Кожа"],["Самая большая рыба в мире?","Китовая акула"]]},
+ {t:"Звучит как пиздёж",d:"Правда или ложь?",q:[["У осьминога три сердца. Правда или ложь?","Правда"],["Банан с ботанической точки зрения является фруктом. Правда или ложь?","Неправда, ягодой"],["На Венере сутки длиннее года. Правда или ложь?","Правда"],["Дельфины существовали раньше деревьев. Правда или ложь?","Неправда, раньше деревьев существовали акулы"],["Человеческая ДНК примерно на 50% совпадает с ДНК клубники. Правда или ложь?","Неправда, с бананом"]]},
+ {t:"Профессии",d:"Угадай профессию по описанию.",q:[["Лечит зубы, ставит пломбы и удаляет кариес.","Стоматолог"],["Ищет ошибки в программном обеспечении и проверяет, правильно ли оно работает.","Тестировщик"],["Отвечает за сбор, перевозку и доставку наличных денег, ценных бумаг и драгоценных металлов.","Инкассатор"],["Изучает закономерности преступлений, анализирует улики и помогает составлять психологический портрет преступника.","Криминолог"],["Специалист по санитарно-гигиеническому состоянию помещений: систематически удаляет загрязнения со всех поверхностей специальными средствами.","Уборщик"]]},
+ {t:"Ты лудик",d:"Удача и азарт.",q:[["Орёл или решка?","Ведущий подбрасывает монету"],["Орёл или решка?","Ведущий подбрасывает монету"],["Красное, чёрное или зеро?","Ведущий крутит рулетку"],["Красное, чёрное или зеро?","Ведущий крутит рулетку"],["Русская рулетка: в барабане 5 патронов из 6. Назови номер пустого гнезда.","5"]]}],
+[{t:"Что за хуйня?",d:"Необычные предметы. Угадай назначение.",q:[...W("Что это?",[["Машина для укладки пешеходных дорожек","ukladka.jpg"],["Силиконовый напёрсток — зубная щётка","persten.jpg"],["Форма для арбузов, чтобы их удобнее хранить и перевозить","arbuz.jpg"]]),...W("Для чего это приспособление?",[["Снимать верхушку скорлупы с яйца","yaycecistka.jpg"]]),...W("Что это?",[["Ложка для кормления","lozka.jpg"]])]},
+ {t:"Гугл сломался",d:"Реальные поисковые запросы с пропущенным словом.",q:W("Угадай пропущенное слово в запросе",[["Смотри картинку","uzbeki.png","uzbekifull.jpg"],["Смотри картинку","komar.png","komarfull.png"],["Смотри картинку","corona.png","coronafull.png"],["Смотри картинку","zhracka.png","zhrachkafull.jpg"],["Смотри картинку","chechenci.png","chechencifull.jpg"]])},
+ {t:"Музыка наоборот",d:"Песни, играющие задом наперёд.",q:W("Угадай песню (играет задом наперёд)",[["madk1d, Villian — Династия","rdinastiya.mp3","dinastiya.mp3"],["Виктор Цой — Пачка сигарет","rcoy.mp3","coy.mp3"],["MORGENSHTERN, Элджей — Cadillac","rcadillac.mp3","cadillac.mp3"],["unique — Гламур","rglamur.mp3","glamur.mp3"],["OG Buda — 6am в Будапеште","rogbuda.mp3","ogbuda.mp3"]])},
+ {t:"Блюда по эмодзи",d:"Угадай блюдо по ингредиентам.",q:W("Что это за блюдо?",[["Борщ","borsch.png"],["Уха","uha.png"],["Крабовый салат","krabovi.png"],["Торт «Муравейник»","muraveynik.png"],["Макароны по-флотски","flotski.png"]])},
+ {t:"Животное по скелету",d:"Угадай животное по скелету.",q:W("Чей это скелет?",[["Жираф","zhiraf.jpg"],["Страус","straus.jpg"],["Летучая мышь","letucaya.jpg"],["Утконос","utkonos.jpg"],["Муравьед","muravyed.jpg"]])}],
+[{t:"Товары для шизов",d:"Реальные товары из магазинов. Угадай назначение.",q:W("Что это?",[["Тапочки-швабры","shvabra.png"],["«Angry Mama» — устройство для чистки микроволновки","angrymama.png"],["Подставка для ноги во время бритья","noga.png"],["Вилка, чтобы красть еду с чужой тарелки","vilka.png"],["«Волосы чернокожего» — сорт табака","tobaco.png"]])},
+ {t:"Шлакоблокунь",d:"Два слова склеены в одно. Угадай исходные слова.",q:W("Какие два слова склеены?",[["Батутка","batutka.png"],["Желенин","zhelenin.png"],["Верблюдце","verbludce.png"],["Козалось","kozalos.png"],["Орелка","orelka.png"]])},
+ {t:"Изобретения",d:"Угадай изобретение по истории.",q:[["В 1879 году американский учёный поместил в безвоздушную стеклянную колбу обугленную хлопковую нить, и она светилась около 13 часов. Позже он перешёл на бамбуковые волокна, и они горели более тысячи часов. Что он создал?","Лампу накаливания"],["В 1752 году Бенджамин Франклин запустил воздушного змея в грозу и доказал, что молния имеет электрическую природу. На основе этого он предложил защиту для зданий. Что это за устройство?","Громоотвод"],["В 1826 году английский аптекарь Джон Уокер помешивал палочкой химическую смесь. На конце застыла капля, и когда он попытался стереть её об пол, она вспыхнула. Что он изобрёл?","Спички"],["10 декабря 1868 года в Лондоне у здания парламента установили столб с двумя газовыми лампами. Через месяц он взорвался и ранил полицейского, который им управлял. Что это за устройство?","Светофор"],["Это первым придумал Леонардо да Винчи. В XVIII веке Луи Ленорман дал ему название от греческого «против» и французского «падение». Что это?","Парашют"]]},
+ {t:"Локации из мемов",d:"Угадай локацию из легендарных мемов.",q:W("Откуда этот кадр? Назови локацию.",[["Смотри картинку","nikita.jpg","nikita.jpg"],["Смотри картинку","etofiasko.jpg","etofiasko1.jpg"],["Смотри картинку","uberitelefon.jpg","uberitelefon1.jpg"],["Смотри картинку","viktotakie.jpg","viktotakie1.jpg"],["Смотри картинку","dirizhabl.jpg","dirizhabl1.jpg"]])},
+ {t:"8 бит музыка",d:"Популярные песни в стиле 8 бит.",q:W("Угадай песню (версия в стиле 8 бит)",[["madk1d — Так Похуй","8takpohuy.mp3","takpohuy.mp3"],["Kai Angel, 9mice — LIPSTICK","8lipstick.mp3","lipstick.mp3"],["FEDUK, Элджей — Розовое вино","8rozovoye.mp3","rozovoye.mp3"],["SEREBRO — Сладко","8sladko.mp3","sladko.mp3"],["FACE — ЮМОРИСТ","8yumorist.mp3","yumorist.mp3"]])}]
+];
+const FINAL=[
+{t:"Япония",q:"Сэмпаем в Японии называют ученика, который учится в школе дольше вас, а того, кто младше, — «кохай». Как японцы обращаются к учителю, наставнику или врачу?",a:"Сэнсэй"},
+{t:"Камешки",q:"Как называется фиолетовый полудрагоценный камень, который часто используют для украшений?",a:"Аметист"},
+{t:"Кулинария",q:"Название этого итальянского десерта дословно переводится как «подними меня» или «взбодри меня». Его готовят из печенья савоярди, маскарпоне и кофе. Что это за десерт?",a:"Тирамису"},
+{t:"Случайный факт",q:"Это единственный металл, который остаётся жидким при 20 градусах. Что это?",a:"Ртуть"},
+{t:"Сладости",q:"Как называется французский десерт из карамелизированного сахара и заварного крема с хрустящей корочкой?",a:"Крем-брюле"},
+{t:"Космос",q:"3 ноября 1957 года на борту «Спутника-2» это живое существо стало первым в истории на орбите Земли. Кто это?",a:"Собака Лайка"},
+{t:"Растения",q:"Это растение многие называют деревом, но на самом деле оно считается гигантской травой, а его плод с точки зрения ботаники — ягода. Что это за растение?",a:"Банан"},
+{t:"Игры",q:"В 1984 году в Москве Алексей Пажитнов придумал эту игру. Её название образовано от греческого слова «четыре» и слова «теннис». Назовите игру.",a:"Тетрис"},
+{t:"Большие кошки",q:"Какая большая кошка имеет самый громкий рёв среди всех представителей семейства кошачьих?",a:"Тигр"},
+{t:"Рыбы",q:"Эта пресноводная рыба из Южной Америки способна создавать электрический разряд до 860 вольт. Несмотря на название, к настоящим угрям она не относится. Назовите её.",a:"Электрический угорь"}];
+// ===============================
+const app=document.getElementById('app');
+let role,peer,conns=[],hostConn,S,G,myId,info=null,pidOf={},rt=null,warn='',lastSig,curMk,tidSeen,ti,tmTxt='';
+const AV=["😎","🦊","🐸","🤖","👻","🦄","🐯","🍕"];
+const E=x=>String(x).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+
+function home(){document.body.className='';document.body.style.background='';app.className='';app.innerHTML=`<div class=nav><b>Своя игра</b><span>для своей компании</span></div>
+<h1>Своя<br><b>игра</b></h1><p style="color:#666;margin:0 0 18px">Ведущий, экран и игроки</p>
+${localStorage.svoyakG?'<button onclick="hostLogin(true)">Продолжить игру</button><br>':''}<button onclick="hostLogin()">${localStorage.svoyakG?'Новая игра':'Я ведущий'}</button><hr>
+<input id=name placeholder="Твоё имя"> <select id=av>${AV.map(a=>`<option>${a}</option>`).join('')}</select><br>
+<button onclick="join('player')">Войти игроком</button><br>
+<button onclick="join('screen')">Войти как экран</button>`}
+
+function notify(msg){const p=new Peer();p.on('open',()=>{const c=p.connect(ROOM);c.on('open',()=>{c.send({t:'alert',msg});setTimeout(()=>p.destroy(),800)})});p.on('error',()=>{})}
+function hostLogin(resume){const p=prompt('Пароль ведущего:');if(p===null)return;
+ if(p!==PASS){alert('Неверный пароль');notify('Кто-то ввёл неверный пароль ведущего');return}startHost(resume)}
+
+// ---------- ВЕДУЩИЙ ----------
+function newG(){const m={};for(let r=0;r<3;r++){const c=[];for(let i=0;i<5;i++)for(let j=0;j<5;j++)c.push(r+'-'+i+'-'+j);
+  c.sort(()=>Math.random()-.5);c.slice(0,2).forEach(k=>m[k]='rand');m[c[2]]='secret'}
+ return{players:{},used:{},cur:null,stage:'lobby',round:0,open:false,buzzer:null,locked:[],wrong:null,first:null,ex:null,rkey:null,revealed:null,owner:null,target:null,swap:false,mods:m,f:null}}
+function startHost(resume,tries=0){
+ role='host';sessionStorage.svoyakHost='1';
+ if(tries===0){conns=[];pidOf={};let sv=null;try{sv=resume&&JSON.parse(localStorage.svoyakG)}catch(e){}G=sv&&sv.mods?sv:newG()}
+ app.innerHTML='Запускаю комнату...';
+ try{peer&&peer.destroy()}catch(e){}
+ peer=new Peer(ROOM);
+ peer.on('open',id=>{myId=id;push()});
+ peer.on('error',e=>{
+  if(e.type==='unavailable-id'&&tries<10){app.innerHTML='Занимаю комнату… ('+(tries+1)+')';setTimeout(()=>startHost(resume,tries+1),3000)}
+  else if(e.type==='unavailable-id'){sessionStorage.removeItem('svoyakHost');alert('Ведущий уже запущен на другом устройстве.');notify('Кто-то с верным паролем пытался зайти как ведущий');home()}
+  else alert('Ошибка: '+e.type)});
+ peer.on('connection',c=>{conns.push(c);c.on('data',m=>onMsg(c,m));c.on('open',push);c.on('close',()=>{conns=conns.filter(x=>x!==c)})});
+}
+function onMsg(c,m){
+ if(m.t==='alert'){warn=m.msg;if(S)render();return}
+ if(m.t==='join'&&m.role==='player'&&m.pid){pidOf[c.peer]=m.pid;
+  if(!G.players[m.pid])G.players[m.pid]={name:m.name||'Игрок',av:m.av||'😎',color:`hsl(${Math.random()*360|0},80%,60%)`,score:0}}
+ const id=pidOf[c.peer],f=G.f;
+ if(m.t==='buzz'&&G.stage==='q'&&G.open&&!G.buzzer&&G.players[id]&&!G.locked.includes(id)){
+  G.buzzer=id;G.open=false;G.wrong=null;
+  if(G.rkey&&!G.revealed){const p=G.players[id];G.revealed=RMODS[G.rkey];G.owner=id;
+   ({flip:()=>p.score*=-1,p1000:()=>p.score+=1000,m1000:()=>p.score-=1000,x15:()=>p.score=Math.round(p.score*1.5),x05:()=>p.score=Math.round(p.score*.5),swap:()=>G.swap=true}[G.rkey]||(()=>{}))()}}
+ if(m.t==='bet'&&G.stage==='f'&&f.ph==='bet'&&G.players[id])f.bets[id]=Math.max(0,Math.min(2000,Math.round(+m.v)||0));
+ if(m.t==='ans'&&G.stage==='f'&&f.ph==='q'&&G.players[id]&&(!f.end||Date.now()<f.end+1500))f.ans[id]=String(m.v).slice(0,80);
+ push();
+}
+const TOP=()=>ROUNDS[G.round],Qd=()=>TOP()[G.cur.i].q[G.cur.j],price=()=>PR[G.round][G.cur.j];
+const mod=()=>G.mods[G.round+'-'+G.cur.i+'-'+G.cur.j],nm=id=>id&&G.players[id]?G.players[id].name:'';
+const isDone=()=>Object.keys(G.used).filter(k=>k.startsWith(G.round+'-')).length>=25;
+function modInfo(){const k=mod();
+ if(k==='secret')return["🤫 Вопрос с секретом",G.target?`${nm(G.target)} отвечает на этот вопрос`:`${nm(G.first)} передаёт вопрос другому игроку`];
+ if(k==='rand')return G.revealed?["🎲 "+G.revealed[0],G.revealed[1]]:["🎲 Модификатор","Кто первым нажмёт — тот получит его и ответит на вопрос!"];return null}
+function pub(){const c=G.cur,f=G.f,fin=G.stage==='f'||G.stage==='end';
+ return{players:G.players,stage:G.stage,round:fin?3:G.round,done:!fin&&isDone(),
+ board:fin?[]:TOP().map((t,i)=>({t:t.t,d:t.d,p:PR[G.round].map((p,j)=>[p,!!G.used[G.round+'-'+i+'-'+j]])})),
+ cur:c&&{t:TOP()[c.i].t,p:price(),q:Qd()[0],m:G.stage!=='intro'&&Qd()[2]||null,am:G.stage==='ans'&&Qd()[3]||null,a:G.stage==='ans'?Qd()[1]:null,mod:modInfo()},
+ open:G.open,buzzer:G.buzzer,locked:G.locked,wrong:G.wrong,first:G.first,swap:G.swap,
+ ex:G.ex!=null?{t:TOP()[G.ex].t,x:TOP()[G.ex].ex||TOP()[G.ex].d}:null,
+ f:f&&{i:f.i,n:FINAL.length,t:FINAL[f.i].t,ph:f.ph,tid:f.tid,q:f.ph==='bet'?null:FINAL[f.i].q,a:f.ph==='rev'?FINAL[f.i].a:null,bet:Object.keys(f.bets),ans:Object.keys(f.ans),
+  rev:f.rev.map(id=>({id,a:f.ans[id]||'—',b:f.bets[id]||0,r:f.res[id]}))}}}
+function push(){S=pub();try{localStorage.svoyakG=JSON.stringify(G)}catch(e){}conns.forEach(c=>c.open&&c.send({t:'s',s:S}));render()}
+function pick(i,j){Object.assign(G,{cur:{i,j},stage:'intro',open:false,buzzer:null,locked:[],wrong:null,ex:null,revealed:null,owner:null,target:null,swap:false});
+ G.used[G.round+'-'+i+'-'+j]=1;G.rkey=mod()==='rand'?Object.keys(RMODS)[Math.random()*6|0]:null;push()}
+function setTarget(id){G.target=id;push()}
+function showQ(){G.stage='q';if(mod()==='secret'){G.buzzer=G.target;G.open=false}else G.open=true;push()}
+function good(){const id=G.buzzer;G.players[id].score+=price();G.first=id;G.stage='ans';G.open=false;push()}
+function bad(){const id=G.buzzer;G.players[id].score-=price();G.locked.push(id);G.wrong=id;G.buzzer=null;
+ if(mod()==='secret'||Object.keys(G.players).every(i=>G.locked.includes(i))){G.stage='ans';G.open=false}else G.open=true;push()}
+function swapWith(id){const a=G.players[G.owner],b=G.players[id];[a.score,b.score]=[b.score,a.score];G.swap=false;push()}
+function showAns(){G.stage='ans';G.open=false;G.buzzer=null;push()}
+function toBoard(){Object.assign(G,{cur:null,stage:'board',open:false,buzzer:null,wrong:null,ex:null,swap:false});push()}
+function nextRound(){if(!isDone()&&!confirm('Не все вопросы сыграны. Перейти дальше?'))return;
+ if(G.round<2){G.round++;G.stage='board';G.cur=null}else{G.stage='f';G.cur=null;G.f={i:0,ph:'bet',bets:{},ans:{},rev:[],res:{},tid:0,end:0}}push()}
+function fShowQ(){G.f.ph='q';push()}
+function fTimer(){G.f.tid=Date.now();G.f.end=Date.now()+30000;push()}
+function fReveal(){G.f.ph='rev';push()}
+function fOpen(id){if(!G.f.rev.includes(id))G.f.rev.push(id);push()}
+function fMark(id,ok){const f=G.f;if(f.res[id]!==undefined)return;f.res[id]=ok;const b=f.bets[id]||0;G.players[id].score+=ok?b:-b;push()}
+function fNext(){if(G.f.i<FINAL.length-1)G.f={i:G.f.i+1,ph:'bet',bets:{},ans:{},rev:[],res:{},tid:0,end:0};else G.stage='end';push()}
+function setFirst(id){G.first=id;push()}
+function startGame(){G.stage='board';push()}
+function showEx(i){info=null;G.ex=i;push()}
+function hideEx(){G.ex=null;push()}
+function edit(id){const p=G.players[id];const n=prompt('Имя:',p.name);if(n)p.name=n;
+ const s=prompt('Очки:',p.score);if(s!==null&&!isNaN(+s))p.score=+s;push()}
+function del(id){if(!confirm('Удалить игрока '+G.players[id].name+'?'))return;
+ delete G.players[id];G.locked=G.locked.filter(x=>x!==id);
+ if(G.first===id)G.first=null;if(G.wrong===id)G.wrong=null;if(G.owner===id)G.owner=null;if(G.target===id)G.target=null;
+ if(G.buzzer===id){G.buzzer=null;if(G.stage==='q')G.open=true}
+ conns.forEach(c=>{if(pidOf[c.peer]===id){try{c.send({t:'kick'})}catch(e){}setTimeout(()=>c.close(),300);delete pidOf[c.peer]}});push()}
+
+// ---------- ЭКРАН / ИГРОК ----------
+function join(r,me,auto){
+ me=me||{name:document.getElementById('name').value.trim(),av:document.getElementById('av').value};
+ if(r==='player'&&!me.name)return alert('Введи имя');
+ role=r;
+ let pid=sessionStorage.svoyakPid;if(!pid)pid=sessionStorage.svoyakPid=Math.random().toString(36).slice(2,10);
+ myId=pid;sessionStorage.svoyakMe=JSON.stringify({role:r,name:me.name,av:me.av});
+ app.innerHTML='Подключаюсь...';
+ try{peer&&peer.destroy()}catch(e){}
+ let kicked=false;
+ const retry=()=>{clearTimeout(rt);rt=setTimeout(()=>join(r,me,true),3000)};
+ peer=new Peer();
+ peer.on('open',()=>{
+  hostConn=peer.connect(ROOM,{reliable:true});
+  hostConn.on('open',()=>{auto=true;hostConn.send({t:'join',role:r,name:me.name,av:me.av,pid})});
+  hostConn.on('data',m=>{
+   if(m.t==='kick'){kicked=true;sessionStorage.clear();document.body.style.background='';app.innerHTML='<h2>Ведущий удалил тебя из игры</h2><button onclick="home()">На главную</button>';hostConn.close();return}
+   S=m.s;render()});
+  hostConn.on('close',()=>{if(!kicked){app.innerHTML='Связь потеряна, переподключаюсь…';retry()}});
+ });
+ peer.on('error',e=>{if(auto)retry();else{alert('Не удалось подключиться ('+e.type+'). Ведущий уже запустил игру?');home()}});
+}
+function sendBet(){const v=document.getElementById('bet').value;hostConn.send({t:'bet',v});document.getElementById('bst').textContent='✓ Ставка принята: '+Math.max(0,Math.min(2000,Math.round(+v)||0))}
+function sendAns(){const v=document.getElementById('ans').value;hostConn.send({t:'ans',v});document.getElementById('ast').textContent='✓ Ответ отправлен'}
+
+// ---------- МЕДИА ----------
+const mediaCache={};
+function audioEl(f){const w=document.createElement('div'),a=new Audio('media/'+f),q=x=>w.querySelector(x);w.className='pl';w.a=a;
+ w.innerHTML='<button>▶</button><input class=seek type=range min=0 max=1000 value=0><span>0:00</span><input class=vol type=range min=0 max=1 step=.05 value=1><span>🔊</span>';
+ const b=q('button'),sk=q('.seek'),tm=q('span'),vo=q('.vol'),fm=t=>(t/60|0)+':'+String(t%60|0).padStart(2,'0');
+ b.onclick=()=>a.paused?a.play():a.pause();a.onplay=()=>b.textContent='⏸';a.onpause=()=>b.textContent='▶';
+ a.ontimeupdate=()=>{if(a.duration){sk.value=a.currentTime/a.duration*1000;tm.textContent=fm(a.currentTime)}};
+ sk.oninput=()=>{if(a.duration)a.currentTime=sk.value/1000*a.duration};vo.oninput=()=>a.volume=vo.value;
+ if(role==='screen')a.play().catch(()=>{});return w}
+function mediaEl(f){if(!mediaCache[f]){let e;
+ if(/\.(mp3|wav|ogg|m4a)$/i.test(f))e=audioEl(f);
+ else{const v=/\.(mp4|webm|mov|m4v)$/i.test(f);e=document.createElement(v?'video':'img');e.src='media/'+f;if(v){e.controls=true;e.playsInline=true;e.autoplay=role==='screen'}e.onerror=()=>e.style.display='none'}
+ mediaCache[f]=e}return mediaCache[f]}
+
+// ---------- ОТРИСОВКА ----------
+function finalView(s,H,P){const f=s.f,pl=s.players,ids=Object.keys(pl);
+ let m=`<div class=rl>Финал · вопрос ${f.i+1} из ${f.n}</div><h1><b>${f.t}</b></h1>`;
+ if(f.ph==='bet'){
+  m+=`<p>Ставки (0–2000): ${ids.map(id=>`${pl[id].av} ${f.bet.includes(id)?'✓':'…'}`).join(' · ')}</p>`;
+  if(P)m+=`<input id=bet type=number min=0 max=2000 step=100 placeholder="Ставка 0–2000"><button onclick="sendBet()">Поставить</button><div id=bst></div>`;
+  if(H)m+=`<div class=panel>${ids.map(id=>`${pl[id].name}: <b>${G.f.bets[id]??'—'}</b>`).join(' · ')}</div><button onclick="fShowQ()">Показать вопрос</button>`;
+ }else{
+  m+=`<div class=q>${f.q}</div>`;
+  if(f.ph==='q'){
+   m+=`<div id=tm class=code style="font-size:2.2em"></div>`;
+   if(P)m+=`<input id=ans placeholder="Твой ответ"><button onclick="sendAns()">Отправить</button><div id=ast></div>`;
+   if(H)m+=`<div class=panel>Ответили: ${ids.map(id=>`${pl[id].av}${f.ans.includes(id)?'✓':'…'}`).join(' ')}</div><button onclick="fTimer()">⏱ Старт 30 сек</button><button onclick="fReveal()">Показать ответы</button>`;
+  }else{
+   m+=`<div class=a>Ответ: ${f.a}</div><div class=sc>`+f.rev.map(r=>`<div class="${r.r===true?'okc':r.r===false?'bad':''}"><i style="background:${pl[r.id].color}">${pl[r.id].av}</i><span>${pl[r.id].name}: «${E(r.a)}»</span><b>${r.b}</b></div>`).join('')+'</div>';
+   if(H)m+=`<div class=panel>`+ids.map(id=>{const r=f.rev.find(x=>x.id===id);return !r?`<button onclick="fOpen('${id}')">Открыть: ${pl[id].name}</button>`:r.r===undefined?`${pl[id].name} <button onclick="fMark('${id}',true)">✓</button><button class=no onclick="fMark('${id}',false)">✗</button>`:''}).join(' ')+`</div><button onclick="fNext()">${f.i<f.n-1?'Дальше →':'Итоги'}</button>`;
+  }}
+ return m}
+
+function render(){
+ const s=S,H=role==='host',P=role==='player',SC=role==='screen',c=s.cur,f=s.f,pl=s.players;
+ if(P&&s.stage==='f'&&f.ph!=='rev'){const sg=f.i+'|'+f.ph+'|'+f.tid;if(sg===lastSig)return;lastSig=sg}else lastSig=null;
+ app.className=SC?'big':'';
+ document.body.className='r'+(s.round||0);
+ document.body.style.background=(P&&s.wrong===myId&&s.stage==='q')?'#ff6b6b':'';
+ const mk=c&&(s.stage==='ans'&&c.am?c.am:c.m)||null,mm=mk?'<div id=mm></div>':'';
+ if(curMk&&curMk!==mk){const e=mediaCache[curMk],x=e&&(e.a||e);x&&x.pause&&x.pause()}curMk=mk;
+ let m='';
+ if(s.stage==='lobby'){
+  m=`<h2>Ждём игроков…</h2><p>Первым выбирает: <b>${s.first&&pl[s.first]?pl[s.first].name:'— не выбран'}</b></p>`+(H?`<p>Нажми на игрока сверху, чтобы выбрать, кто начнёт.</p><button ${s.first?'':'disabled'} onclick="startGame()">Начать игру</button>`:'');
+ }else if(s.stage==='board'){
+  m=`<div class=rl>Раунд ${s.round+1} из 3 · ${PR[s.round][0]}–${PR[s.round][4]}</div><table>`+s.board.map((r,i)=>`<tr><th onclick="info=${i};render()">${r.t}</th>`+r.p.map((p,j)=>
+   `<td><button class="${p[1]?'used':''}" ${p[1]||!H?'disabled':''} onclick="pick(${i},${j})">${p[1]?'':p[0]}</button></td>`).join('')+'</tr>').join('')+'</table>';
+  if(s.first&&pl[s.first])m+=`<p>Вопрос выбирает: <b>${pl[s.first].name}</b></p>`;
+  if(H)m+=`<button ${s.done?'':'class=no'} onclick="nextRound()">Перейти дальше →</button>`;
+ }else if(s.stage==='intro'){
+  m=`<h1>${c.t}</h1><h1 class=code>${c.p}</h1>`+(c.mod?`<div class=hint><b>${c.mod[0]}</b><br>${c.mod[1]}</div>`:'');
+  if(H){const sec=mod()==='secret';
+   if(sec)m+='<div class=panel>Кому передают вопрос?<br>'+Object.entries(pl).filter(([id])=>id!==s.first).map(([id,p])=>`<button onclick="setTarget('${id}')">${G.target===id?'✓ ':''}${p.name}</button>`).join('')+'</div>';
+   if(G.rkey)m+=`<div class=panel>Скрытый модификатор: <b>${RMODS[G.rkey][0]}</b></div>`;
+   m+=`<button ${sec&&!G.target?'disabled':''} onclick="showQ()">Показать вопрос</button>`}
+ }else if(s.stage==='q'||s.stage==='ans'){
+  m=`<h3>${c.t} за ${c.p}</h3><div class=q>${c.q}</div>${mm}`+(c.mod?`<div class=hint><b>${c.mod[0]}</b><br>${c.mod[1]}</div>`:'');
+  if(s.stage==='q'){
+   m+=s.buzzer?`<h2>⚡ Отвечает: ${pl[s.buzzer].av} ${pl[s.buzzer].name}</h2>`:'<h2>Отвечает...</h2>';
+   if(H){const am=Qd()[3];
+    m+=`<div class=panel><div class=a>Ответ: ${Qd()[1]}</div>`+(am&&/\.(jpe?g|png|gif|webp)$/i.test(am)?`<img src="media/${am}" style="max-height:22vh">`:'')+(G.rkey&&!G.revealed?`Скрытый модификатор: <b>${RMODS[G.rkey][0]}</b>`:'')+`</div>`+
+     (s.swap?'<div class=panel>Обмен очками. С кем?<br>'+Object.entries(pl).filter(([id])=>id!==G.owner).map(([id,p])=>`<button onclick="swapWith('${id}')">${p.name}</button>`).join('')+'</div>':'')+`<div class=panel>`+
+     (s.buzzer?`<button onclick="good()">✓ Верно</button><button class=no onclick="bad()">✗ Неверно</button>`:'Ждём нажатия... ')+`<button onclick="showAns()">Показать ответ</button></div>`;
+   }
+  }else{
+   m+=`<div class=a>Ответ: ${c.a}</div>`+(s.buzzer?`<h2>✓ ${pl[s.buzzer].name} +${c.p}</h2>`:'');
+   if(H)m+=`<button onclick="toBoard()">К табло</button>`;
+  }
+ }else if(s.stage==='f'){m=finalView(s,H,P)}
+ else if(s.stage==='end'){
+  m='<h1><b>Итоги</b></h1><div class=sc style="flex-direction:column;align-items:center">'+Object.values(pl).sort((a,b)=>b.score-a.score).map((p,i)=>`<div style="font-size:1.3em"><i style="background:${p.color}">${p.av}</i><span>${i===0?'🏆 ':''}${p.name}</span><b>${p.score}</b></div>`).join('')+'</div>';
+ }
+ if(P&&s.stage==='q')m+=`<button class=buzz ${s.open&&!s.locked.includes(myId)?'':'disabled'} onclick="hostConn.send({t:'buzz'})">ЖМИ!</button>`;
+ if(H&&s.ex)m+=`<button onclick="hideEx()">Скрыть пример</button>`;
+ const sc=Object.entries(pl).map(([id,p])=>
+  `<div class="${id===s.wrong?'bad':''}" ${H?`onclick="${s.stage==='lobby'?'setFirst':'edit'}('${id}')"`:''}><i style="background:${p.color}">${p.av}</i><span>${id===s.first?'⭐ ':''}${p.name}</span><b>${p.score}</b>${H?`<u onclick="event.stopPropagation();del('${id}')">✕</u>`:''}</div>`).join('');
+ const ov=(info!=null&&s.board[info]?`<div class=ov onclick="info=null;render()"><div class=box onclick="event.stopPropagation()"><h2>${s.board[info].t}</h2><p>${s.board[info].d}</p>${H?`<button onclick="showEx(${info})">Показать пример на экране</button>`:''}<button onclick="info=null;render()">Закрыть</button></div></div>`:'')+
+  (SC&&s.ex?`<div class=ov><div class=box><h1>${s.ex.t}</h1><p>${s.ex.x}</p></div></div>`:'');
+ app.innerHTML=`<div class=nav><b>Своя игра</b><span>${H?'ведущий':P?'игрок':'экран'}</span></div>${H&&warn?`<div class=hint onclick="warn='';render()">⚠️ ${warn} (нажми, чтобы скрыть)</div>`:''}<div class=sc>${sc}</div>${m}${ov}`;
+ const ph=document.getElementById('mm');if(ph&&mk)ph.replaceWith(mediaEl(mk));
+ if(f&&f.ph==='q'&&f.tid&&tidSeen!==f.tid){tidSeen=f.tid;clearInterval(ti);let t=30;const tick=()=>{tmTxt=t>0?'⏱ '+t:'⏰ Время!';const e=document.getElementById('tm');if(e)e.textContent=tmTxt;if(t--<=0)clearInterval(ti)};tick();ti=setInterval(tick,1000)}
+ else{const e=document.getElementById('tm');if(e)e.textContent=f&&f.tid&&tidSeen===f.tid?tmTxt:''}
+}
+for(let i=0;i<8;i++){const b=document.createElement('div'),z=30+Math.random()*70;b.className='bub';
+ b.style.cssText=`left:${Math.random()*100}%;width:${z}px;height:${z}px;animation-duration:${14+Math.random()*14}s;animation-delay:-${Math.random()*20}s`;document.body.appendChild(b)}
+const me0=JSON.parse(sessionStorage.svoyakMe||'null');
+if(sessionStorage.svoyakHost)startHost(true);else if(me0)join(me0.role,me0,true);else home();
+</script></body></html>
