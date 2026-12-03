@@ -70,16 +70,54 @@ body{transition:background .8s}
 @keyframes o1{to{transform:translate(18vmax,12vmax) scale(1.15)}}
 @keyframes o2{to{transform:translate(-16vmax,-10vmax) scale(.9)}}
 @keyframes o3{to{transform:translate(-30vmax,8vmax) scale(1.2)}}
-body.rd{--bg:#0b2a1b;--g1:#119a55;--g2:#58d08a;color:#fff}
-.rd .nav span,.rd .rl{color:#a9d4bb}
-.rd p{color:#b9dcc9!important}
-.rd hr{background:#fff3}
-.rd .orb{opacity:.6}.rd .rays{opacity:.2}
 .sc div{color:#1c1d21}
-</style></head><body><div class=bg><div class=rays></div><div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div></div>
+.pl{display:flex;align-items:center;gap:14px;background:#1c1d1f;border:1px solid #33353a;color:#e6e6e6;border-radius:18px;padding:14px 18px;margin:14px auto;max-width:520px;box-shadow:0 18px 40px #0006}
+.pl button{margin:0;width:42px;height:42px;padding:0;border-radius:50%;background:#fff;color:#111;box-shadow:none;display:grid;place-items:center;flex:none}
+.pl button svg{width:18px;height:18px;fill:#111}
+.pl input[type=range]{-webkit-appearance:none;appearance:none;background:transparent;margin:0;padding:0;box-shadow:none;height:16px;border-radius:0}
+.pl input[type=range]::-webkit-slider-runnable-track{height:3px;border-radius:2px;background:linear-gradient(90deg,#fff var(--p,0%),#4a4d52 var(--p,0%))}
+.pl input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:12px;border-radius:50%;background:#fff;margin-top:-4.5px}
+.pl input[type=range]::-moz-range-track{height:3px;background:#4a4d52;border-radius:2px}
+.pl input[type=range]::-moz-range-progress{height:3px;background:#fff;border-radius:2px}
+.pl input[type=range]::-moz-range-thumb{width:12px;height:12px;border:0;border-radius:50%;background:#fff}
+.pl .seek{flex:1}.pl .vol{width:64px;flex:none}
+.pl span{font-size:.75em;color:#9a9da3;min-width:34px;font-variant-numeric:tabular-nums}
+.pl svg.vi{width:16px;height:16px;fill:#9a9da3;flex:none}
+
+:root{--bg2:#d9d9d9}
+body{background:radial-gradient(ellipse at 50% 45%,var(--bg),var(--bg2))}
+body.rd,body.r0,body.r1,body.r2,body.r3{color:#fff}
+body.rd{--bg:#05301c;--bg2:#021d10;--m:#0e4a27;--l:#1f6e34;--sp:#7cb84a;--g1:#1e8a45;--g2:#62bf5c}
+body.r0{--bg:#063a22;--bg2:#03230f;--m:#125a30;--l:#2a8a45;--sp:#94d65a;--g1:#1e9a4c;--g2:#7bd36a}
+body.r1{--bg:#3a2f08;--bg2:#221a03;--m:#5c4a0e;--l:#a8860f;--sp:#ffd84a;--g1:#d49a00;--g2:#ffd84a}
+body.r2{--bg:#3b0d0d;--bg2:#220505;--m:#62191a;--l:#b03030;--sp:#ff8a73;--g1:#c62828;--g2:#ff7a59}
+body.r3{--bg:#25104a;--bg2:#150729;--m:#3d1a70;--l:#7a45cc;--sp:#c9a8ff;--g1:#6a2fc9;--g2:#b48cff}
+body.r1 button,body.r1 .a,body.r1 .hint,body.r1 th{color:#2a2000}
+body.r1 .buzz,body.r1 button.no{color:#fff}
+.q,.panel{color:#1c1d21}
+.nav span,.rl{color:#ffffffa8}
+#app>p{color:#ffffffc8!important}
+hr{background:#fff3}
+.bg{position:fixed;inset:0;overflow:hidden;z-index:0;pointer-events:none}
+.arc{position:absolute;width:80vmax;height:80vmax;border-radius:50%;background:radial-gradient(circle,var(--bg2) 0 52%,var(--l) 52% 66%,var(--m) 66% 82%,transparent 82%);animation:breathe 14s ease-in-out infinite alternate}
+.a1{top:-48vmax;right:-40vmax}.a2{bottom:-52vmax;left:-44vmax;animation-delay:-7s}
+@keyframes breathe{to{transform:scale(1.07) rotate(4deg)}}
+.qm{position:absolute;font:800 44vmin/1 Montserrat,system-ui,sans-serif;color:var(--m);animation:fl 9s ease-in-out infinite alternate}
+.q1{left:3%;top:2%;--r:-8deg}.q2{right:2%;bottom:-4%;--r:8deg;animation-delay:-4s}
+@keyframes fl{from{transform:translateY(0) rotate(var(--r))}to{transform:translateY(-3vmin) rotate(calc(var(--r) + 4deg))}}
+.sp{position:absolute;fill:var(--sp);animation:tw 3.5s ease-in-out infinite}
+@keyframes tw{50%{transform:scale(.6) rotate(20deg);opacity:.55}}
+.sq{position:absolute;animation:dr 16s ease-in-out infinite alternate}
+.c0{background:var(--m)}.c1{background:var(--l);opacity:.6}.c2{background:var(--l)}
+@keyframes dr{from{transform:rotate(var(--r))}to{transform:rotate(calc(var(--r) + 40deg)) translate(2vmin,-3vmin)}}
+</style></head><body><div class=bg id=bg></div>
 <div id="app"></div>
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
+(function(){const bg=document.getElementById('bg'),add=h=>bg.insertAdjacentHTML('beforeend',h);
+ add('<div class="arc a1"></div><div class="arc a2"></div><b class="qm q1">?</b><b class="qm q2">?</b>');
+ [[26,5,5],[94,37,6],[11,69,5],[78,90,3.5]].forEach(([x,y,z],i)=>add(`<svg class=sp style="left:${x}%;top:${y}%;width:${z}vmin;animation-delay:-${i*1.3}s" viewBox="0 0 24 24"><path d="M12 0C13 7 17 11 24 12C17 13 13 17 12 24C11 17 7 13 0 12C7 11 11 7 12 0Z"/></svg>`));
+ [[46,6,4,0],[31,17,2.2,1],[4,34,4,1],[2,57,6,2],[19,70,3,0],[80,28,5,0],[95,48,3,1],[73,87,4.5,2],[49,92,3,0],[97,82,3,1]].forEach(([x,y,z,c],i)=>add(`<i class="sq c${c}" style="left:${x}%;top:${y}%;width:${z}vmin;height:${z}vmin;animation-delay:-${i*2.1}s;--r:${i*17}deg"></i>`))})();
 // ===== НАСТРОЙКИ И ВОПРОСЫ =====
 const ROOM='svoyak-druzya-7k3x',PASS='030726';
 const PR=[[100,200,300,400,500],[200,400,600,800,1000],[300,600,900,1200,1500]];
@@ -91,7 +129,7 @@ const ROUNDS=[
  {t:"Самое большое",d:"Рекорды по размеру.",q:[["Самый большой остров в мире?","Гренландия"],["Самый большой вулкан Солнечной системы?","Олимп на Марсе"],["Самая большая пустыня в мире?","Антарктическая пустыня"],["Самый большой орган человека?","Кожа"],["Самая большая рыба в мире?","Китовая акула"]]},
  {t:"Звучит как пиздёж",d:"Правда или ложь?",q:[["У осьминога три сердца. Правда или ложь?","Правда"],["Банан с ботанической точки зрения является фруктом. Правда или ложь?","Неправда, ягодой"],["На Венере сутки длиннее года. Правда или ложь?","Правда"],["Дельфины существовали раньше деревьев. Правда или ложь?","Неправда, раньше деревьев существовали акулы"],["Человеческая ДНК примерно на 50% совпадает с ДНК клубники. Правда или ложь?","Неправда, с бананом"]]},
  {t:"Профессии",d:"Угадай профессию по описанию.",q:[["Лечит зубы, ставит пломбы и удаляет кариес.","Стоматолог"],["Ищет ошибки в программном обеспечении и проверяет, правильно ли оно работает.","Тестировщик"],["Отвечает за сбор, перевозку и доставку наличных денег, ценных бумаг и драгоценных металлов.","Инкассатор"],["Изучает закономерности преступлений, анализирует улики и помогает составлять психологический портрет преступника.","Криминолог"],["Специалист по санитарно-гигиеническому состоянию помещений: систематически удаляет загрязнения со всех поверхностей специальными средствами.","Уборщик"]]},
- {t:"Ты лудик",d:"Удача и азарт.",q:[["Орёл или решка?","Ведущий подбрасывает монету"],["Орёл или решка?","Ведущий подбрасывает монету"],["Красное, чёрное или зеро?","Ведущий крутит рулетку"],["Красное, чёрное или зеро?","Ведущий крутит рулетку"],["Русская рулетка: в барабане 5 патронов из 6. Назови номер пустого гнезда.","5"]]}],
+ {t:"Ты лудик",d:"Удача и азарт.",q:[["Орёл или решка?","Орёл"],["Орёл или решка?","Решка"],["Красное, чёрное или зеро?","Чёрное"],["Красное, чёрное или зеро?","Красное"],["Русская рулетка: в барабане 5 патронов из 6. Назови номер пустого гнезда.","5"]]}],
 [{t:"Что за хуйня?",d:"Необычные предметы. Угадай назначение.",q:[...W("Что это?",[["Машина для укладки пешеходных дорожек","ukladka.jpg"],["Силиконовый напёрсток — зубная щётка","persten.jpg"],["Форма для арбузов, чтобы их удобнее хранить и перевозить","arbuz.jpg"]]),...W("Для чего это приспособление?",[["Снимать верхушку скорлупы с яйца","yaycecistka.jpg"]]),...W("Что это?",[["Ложка для кормления","lozka.jpg"]])]},
  {t:"Гугл сломался",d:"Реальные поисковые запросы с пропущенным словом.",q:W("Угадай пропущенное слово в запросе",[["Смотри картинку","uzbeki.png","uzbekifull.jpg"],["Смотри картинку","komar.png","komarfull.png"],["Смотри картинку","corona.png","coronafull.png"],["Смотри картинку","zhracka.png","zhrachkafull.jpg"],["Смотри картинку","chechenci.png","chechencifull.jpg"]])},
  {t:"Музыка наоборот",d:"Песни, играющие задом наперёд.",q:W("Угадай песню (играет задом наперёд)",[["madk1d, Villian — Династия","rdinastiya.mp3","dinastiya.mp3"],["Виктор Цой — Пачка сигарет","rcoy.mp3","coy.mp3"],["MORGENSHTERN, Элджей — Cadillac","rcadillac.mp3","cadillac.mp3"],["unique — Гламур","rglamur.mp3","glamur.mp3"],["OG Buda — 6am в Будапеште","rogbuda.mp3","ogbuda.mp3"]])},
@@ -232,11 +270,14 @@ function sendAns(){const v=document.getElementById('ans').value,b=document.getEl
 // ---------- МЕДИА ----------
 const mediaCache={};
 function audioEl(f){const w=document.createElement('div'),a=new Audio('media/'+f),q=x=>w.querySelector(x);w.className='pl';w.a=a;
- w.innerHTML='<button>▶</button><input class=seek type=range min=0 max=1000 value=0><span>0:00</span><input class=vol type=range min=0 max=1 step=.05 value=1><span>🔊</span>';
- const b=q('button'),sk=q('.seek'),tm=q('span'),vo=q('.vol'),fm=t=>(t/60|0)+':'+String(t%60|0).padStart(2,'0');
- b.onclick=()=>a.paused?a.play():a.pause();a.onplay=()=>b.textContent='⏸';a.onpause=()=>b.textContent='▶';
- a.ontimeupdate=()=>{if(a.duration){sk.value=a.currentTime/a.duration*1000;tm.textContent=fm(a.currentTime)}};
- sk.oninput=()=>{if(a.duration)a.currentTime=sk.value/1000*a.duration};vo.oninput=()=>a.volume=vo.value;
+ const PL='<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>',PA='<svg viewBox="0 0 24 24"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>';
+ w.innerHTML=`<button>${PL}</button><span>0:00</span><input class=seek type=range min=0 max=1000 value=0><span>0:00</span><svg class=vi viewBox="0 0 24 24"><path d="M3 9v6h4l5 4V5L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z"/></svg><input class=vol type=range min=0 max=1 step=.05 value=1>`;
+ const b=q('button'),[t1,t2]=w.querySelectorAll('span'),sk=q('.seek'),vo=q('.vol'),fm=t=>(t/60|0)+':'+String(t%60|0).padStart(2,'0'),pc=(el,v)=>el.style.setProperty('--p',v+'%');
+ b.onclick=()=>a.paused?a.play():a.pause();a.onplay=()=>b.innerHTML=PA;a.onpause=a.onended=()=>b.innerHTML=PL;
+ a.onloadedmetadata=()=>t2.textContent=fm(a.duration);
+ a.ontimeupdate=()=>{if(a.duration){const p=a.currentTime/a.duration*100;sk.value=p*10;pc(sk,p);t1.textContent=fm(a.currentTime)}};
+ sk.oninput=()=>{if(a.duration)a.currentTime=sk.value/1000*a.duration;pc(sk,sk.value/10)};
+ vo.oninput=()=>{a.volume=vo.value;pc(vo,vo.value*100)};pc(vo,100);
  if(role==='screen')a.play().catch(()=>{});return w}
 function mediaEl(f){if(!mediaCache[f]){let e;
  if(/\.(mp3|wav|ogg|m4a)$/i.test(f))e=audioEl(f);
